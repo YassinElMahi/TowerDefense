@@ -20,18 +20,50 @@ public sealed class GameSession
         SpawnEnemy();
     }
 
-    private readonly HashSet<MapCell> _towerPositions = new();
+    private readonly Dictionary<MapCell, Tower> _towers = new();
 
-    public bool TryPlaceTower(MapCell position)
+    public bool TryPlaceTower(Tower tower)
     {
-    if (HasEnded || Gold < 20 || !_map.IsBuildable(position)
-        || !_towerPositions.Add(position))
+        const int cost = 20;
+        MapCell position = tower.Position;
+
+        if (HasEnded || Gold < cost || !_map.IsBuildable(position)
+            || !_towers.TryAdd(position, tower))
         {
-         return false;
+            return false;
         }
 
-    Gold -= 20;
-    return true;
+        Gold -= cost;
+        return true;
+    }
+
+    public bool TryUpgradeTower(MapCell position)
+    {
+        const int upgradeCost = 15;
+
+        if (HasEnded || Gold < upgradeCost
+            || !_towers.TryGetValue(position, out var tower)
+            || tower.Level >= 2)
+        {
+            return false;
+        }
+
+        tower.Upgrade();
+        Gold -= upgradeCost;
+        return true;
+    }
+
+    public bool TrySellTower(MapCell position)
+    {
+        const int refund = 10;
+
+        if (HasEnded || !_towers.Remove(position))
+        {
+            return false;
+        }
+
+        Gold += refund;
+        return true;
     }
 
     public int BaseHealth { get; private set; } = 10;
@@ -47,17 +79,12 @@ public sealed class GameSession
             return;
         }
 
-        foreach (MapCell tower in _towerPositions)
+        foreach (Tower tower in _towers.Values)
         {
-        Enemy? target = _enemies.FirstOrDefault(enemy =>
-            Math.Abs(enemy.Position.Row - tower.Row)
-            + Math.Abs(enemy.Position.Column - tower.Column) <= 2);
+        tower.Attack(_enemies);
 
-        if (target is not null && target.TakeHit())
-            {
-            _enemies.Remove(target);
-            Gold += 10;
-            }
+        int defeatedCount = _enemies.RemoveAll(enemy => enemy.IsDead);
+        Gold += defeatedCount * 10;
         }
 
         for (int index = _enemies.Count - 1; index >= 0; index--)

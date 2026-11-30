@@ -13,11 +13,12 @@ public sealed class Enemy
     public MapCell Position => _path[_pathIndex];
 
     private int _health = 2;
+    internal bool IsDead => _health <= 0;
 
-    internal bool TakeHit()
+    internal bool TakeHit(int damage)
     {
-        _health--;
-        return _health == 0;
+        _health -= damage;
+        return _health <= 0;
     }
 
     internal bool Advance()

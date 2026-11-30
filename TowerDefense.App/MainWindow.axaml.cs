@@ -20,6 +20,7 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         var mapPanel = this.FindControl<StackPanel>("MapPanel")!;
+        var towerChoice = this.FindControl<ComboBox>("TowerChoice")!;
         var healthText = this.FindControl<TextBlock>("BaseHealthText")!;
         var scoreText = this.FindControl<TextBlock>("ScoreText")!;
 
@@ -55,14 +56,39 @@ scoreText.Text = FormatLeaderboard();
                 var position = new MapCell(row, column);
                 var cell = CreateCell(map, position);
 
-                cell.PointerPressed += (_, _) =>
+                cell.PointerPressed += (_, e) =>
                 {
-                    if (game.TryPlaceTower(position))
-                    {
-                        _cellLabels[position].Text = "T";
-                        UpdateDisplay(map, game, healthText);
-                    }
-                };
+                var properties = e.GetCurrentPoint(cell).Properties;
+
+                if (properties.IsRightButtonPressed)
+                {
+                if (game.TrySellTower(position))
+                {
+                    _cellLabels[position].Text = "";
+                }
+                }
+                else if (properties.IsLeftButtonPressed)
+                {
+                if (game.TryUpgradeTower(position))
+                {
+                    _cellLabels[position].Text += "2";
+                }
+                else
+                {
+                    bool useAreaTower = towerChoice.SelectedIndex == 1;
+                    Tower tower = useAreaTower
+                    ? new AreaTower(position)
+                    : new Tower(position);
+
+                if (game.TryPlaceTower(tower))
+                {
+                    _cellLabels[position].Text = useAreaTower ? "Z" : "T";
+                }
+                }
+            }
+
+            UpdateDisplay(map, game, healthText);
+        };
 
                 rowPanel.Children.Add(cell);
             }
