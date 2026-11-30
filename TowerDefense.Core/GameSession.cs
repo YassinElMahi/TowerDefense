@@ -24,12 +24,18 @@ public sealed class GameSession
 
     public bool TryPlaceTower(MapCell position)
     {
-        return !HasEnded
-            && _map.IsBuildable(position)
-            && _towerPositions.Add(position);
+    if (HasEnded || Gold < 20 || !_map.IsBuildable(position)
+        || !_towerPositions.Add(position))
+        {
+         return false;
+        }
+
+    Gold -= 20;
+    return true;
     }
 
     public int BaseHealth { get; private set; } = 10;
+    public int Gold { get; private set; } = 40;
     public IEnumerable<MapCell> EnemyPositions => _enemies.Select(enemy => enemy.Position);
     public bool HasEnded => BaseHealth == 0
         || (_remainingToSpawn == 0 && _enemies.Count == 0);
@@ -50,6 +56,7 @@ public sealed class GameSession
         if (target is not null && target.TakeHit())
             {
             _enemies.Remove(target);
+            Gold += 10;
             }
         }
 

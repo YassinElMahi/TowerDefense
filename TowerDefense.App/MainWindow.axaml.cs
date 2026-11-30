@@ -60,6 +60,7 @@ scoreText.Text = FormatLeaderboard();
                     if (game.TryPlaceTower(position))
                     {
                         _cellLabels[position].Text = "T";
+                        UpdateDisplay(map, game, healthText);
                     }
                 };
 
@@ -133,7 +134,7 @@ scoreText.Text = FormatLeaderboard();
 
     private void UpdateDisplay(GameMap map, GameSession game, TextBlock healthText)
     {
-        healthText.Text = $"PV de la base : {game.BaseHealth}";
+        healthText.Text = $"PV de la base : {game.BaseHealth}    |    Or : {game.Gold}";
 
         foreach (MapCell previous in _displayedEnemies)
         {
