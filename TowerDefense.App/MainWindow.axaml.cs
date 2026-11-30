@@ -53,7 +53,17 @@ scoreText.Text = FormatLeaderboard();
             for (int column = 0; column < map.Columns; column++)
             {
                 var position = new MapCell(row, column);
-                rowPanel.Children.Add(CreateCell(map, position));
+                var cell = CreateCell(map, position);
+
+                cell.PointerPressed += (_, _) =>
+                {
+                    if (game.TryPlaceTower(position))
+                    {
+                        _cellLabels[position].Text = "T";
+                    }
+                };
+
+                rowPanel.Children.Add(cell);
             }
 
             mapPanel.Children.Add(rowPanel);

@@ -20,6 +20,15 @@ public sealed class GameSession
         SpawnEnemy();
     }
 
+    private readonly HashSet<MapCell> _towerPositions = new();
+
+    public bool TryPlaceTower(MapCell position)
+    {
+        return !HasEnded
+            && _map.IsBuildable(position)
+            && _towerPositions.Add(position);
+    }
+
     public int BaseHealth { get; private set; } = 10;
     public IEnumerable<MapCell> EnemyPositions => _enemies.Select(enemy => enemy.Position);
     public bool HasEnded => BaseHealth == 0
@@ -30,6 +39,18 @@ public sealed class GameSession
         if (HasEnded)
         {
             return;
+        }
+
+        foreach (MapCell tower in _towerPositions)
+        {
+        Enemy? target = _enemies.FirstOrDefault(enemy =>
+            Math.Abs(enemy.Position.Row - tower.Row)
+            + Math.Abs(enemy.Position.Column - tower.Column) <= 2);
+
+        if (target is not null && target.TakeHit())
+            {
+            _enemies.Remove(target);
+            }
         }
 
         for (int index = _enemies.Count - 1; index >= 0; index--)
