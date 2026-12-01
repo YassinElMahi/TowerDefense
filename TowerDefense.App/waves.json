@@ -1,4 +1,8 @@
 {
-  "enemyCount": 3,
-  "spawnIntervalMs": 1400
+  "spawnIntervalMs": 1400,
+  "enemies": [
+    { "health": 2, "moveIntervalMs": 350 },
+    { "health": 1, "moveIntervalMs": 175 },
+    { "health": 4, "moveIntervalMs": 700 }
+  ]
 }

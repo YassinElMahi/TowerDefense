@@ -2,8 +2,29 @@ using System.Text.Json;
 
 namespace TowerDefense.Core;
 
+public sealed record EnemyProfile(int Health, int MoveIntervalMs);
+
 public sealed record WaveDefinition(int EnemyCount, int SpawnIntervalMs)
 {
+    private static readonly EnemyProfile[] DefaultProfiles =
+    {
+        new(2, 350),
+        new(1, 175),
+        new(4, 700)
+    };
+
+    public EnemyProfile[]? Enemies { get; init; }
+
+    internal EnemyProfile GetEnemyProfile(int index)
+    {
+        if (Enemies is { } enemies)
+        {
+            return enemies[index];
+        }
+
+        return DefaultProfiles[index % DefaultProfiles.Length];
+    }
+
     public static WaveDefinition Load(string filePath)
     {
         using var file = File.OpenRead(filePath);
@@ -11,10 +32,28 @@ public sealed record WaveDefinition(int EnemyCount, int SpawnIntervalMs)
             file,
             new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
 
-        if (wave is null || wave.EnemyCount < 1 || wave.SpawnIntervalMs < 1)
+        if (wave is null || wave.SpawnIntervalMs < 1)
         {
             throw new InvalidDataException(
-                "La vague doit contenir au moins un ennemi et un intervalle positif.");
+                "La vague doit avoir un intervalle d’apparition positif.");
+        }
+
+        if (wave.Enemies is { } enemies)
+        {
+            if (enemies.Length == 0 || enemies.Any(enemy =>
+                enemy is null || enemy.Health < 1 || enemy.MoveIntervalMs < 1))
+            {
+                throw new InvalidDataException(
+                    "La vague doit contenir des ennemis avec des PV et un intervalle positifs.");
+            }
+
+            return wave with { EnemyCount = enemies.Length };
+        }
+
+        if (wave.EnemyCount < 1)
+        {
+            throw new InvalidDataException(
+                "La vague doit contenir au moins un ennemi.");
         }
 
         return wave;
