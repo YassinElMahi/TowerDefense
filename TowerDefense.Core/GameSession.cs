@@ -79,6 +79,8 @@ public sealed class GameSession
 
     public int BaseHealth { get; private set; } = 10;
     public int Gold { get; private set; } = 40;
+    public int CurrentWaveNumber => _waveIndex + 1;
+    public int TotalWaves => _waves.Count;
     public IEnumerable<MapCell> EnemyPositions => _enemies.Select(enemy => enemy.Position);
     public bool HasEnded => BaseHealth == 0
     || (_waveIndex == _waves.Count - 1
@@ -123,7 +125,7 @@ public sealed class GameSession
                 _timeUntilSpawnMs += _wave.SpawnIntervalMs;
             }
         }
-        
+
         if (_remainingToSpawn == 0 && _enemies.Count == 0
             && _waveIndex < _waves.Count - 1)
         {

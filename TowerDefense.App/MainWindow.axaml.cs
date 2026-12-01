@@ -160,7 +160,7 @@ scoreText.Text = FormatLeaderboard();
 
     private void UpdateDisplay(GameMap map, GameSession game, TextBlock healthText)
     {
-        healthText.Text = $"PV de la base : {game.BaseHealth}    |    Or : {game.Gold}";
+        healthText.Text = $"PV de la base : {game.BaseHealth}    |    Or : {game.Gold}    |    Vague {game.CurrentWaveNumber}/{game.TotalWaves}";
 
         foreach (MapCell previous in _displayedEnemies)
         {
