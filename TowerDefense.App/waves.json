@@ -1,4 +1,19 @@
-{
-  "enemyCount": 3,
-  "spawnIntervalMs": 1400
-}
+[
+  {
+    "spawnIntervalMs": 1400,
+    "enemies": [
+      { "health": 2, "moveIntervalMs": 350, "baseDamage": 1 },
+      { "health": 1, "moveIntervalMs": 175, "baseDamage": 2 },
+      { "health": 4, "moveIntervalMs": 700, "baseDamage": 3 }
+    ]
+  },
+  {
+    "spawnIntervalMs": 1000,
+    "enemies": [
+      { "health": 2, "moveIntervalMs": 350, "baseDamage": 1 },
+      { "health": 1, "moveIntervalMs": 175, "baseDamage": 2 },
+      { "health": 1, "moveIntervalMs": 175, "baseDamage": 2 },
+      { "health": 4, "moveIntervalMs": 700, "baseDamage": 3 }
+    ]
+  }
+]

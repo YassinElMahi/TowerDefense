@@ -5,19 +5,30 @@ public sealed class GameSession
     public const int TickMilliseconds = 350;
 
     private readonly GameMap _map;
-    private readonly WaveDefinition _wave;
+    private readonly IReadOnlyList<WaveDefinition> _waves;
+    private int _waveIndex;
+    private WaveDefinition _wave => _waves[_waveIndex];
     private readonly List<Enemy> _enemies = new();
     private int _remainingToSpawn;
     private int _timeUntilSpawnMs;
 
-    public GameSession(GameMap map, WaveDefinition wave)
+    public GameSession(GameMap map, IReadOnlyList<WaveDefinition> waves)
     {
-        _map = map;
-        _wave = wave;
-        _remainingToSpawn = wave.EnemyCount;
-        _timeUntilSpawnMs = wave.SpawnIntervalMs;
+       if (waves.Count == 0)
+       {
+           throw new ArgumentException("Il faut au moins une vague.", nameof(waves));
+       }
 
-        SpawnEnemy();
+       _map = map;
+       _waves = waves.ToArray();
+       StartWave();
+    }
+
+    private void StartWave()
+    {
+           _remainingToSpawn = _wave.EnemyCount;
+           _timeUntilSpawnMs = _wave.SpawnIntervalMs;
+           SpawnEnemy();
     }
 
     private readonly Dictionary<MapCell, Tower> _towers = new();
@@ -68,10 +79,15 @@ public sealed class GameSession
 
     public int BaseHealth { get; private set; } = 10;
     public int Gold { get; private set; } = 40;
+    public int CurrentWaveNumber => _waveIndex + 1;
+    public int TotalWaves => _waves.Count;
+
+    public bool IsVictory => HasEnded && BaseHealth > 0;
     public IEnumerable<MapCell> EnemyPositions => _enemies.Select(enemy => enemy.Position);
     public bool HasEnded => BaseHealth == 0
-        || (_remainingToSpawn == 0 && _enemies.Count == 0);
-
+    || (_waveIndex == _waves.Count - 1
+        && _remainingToSpawn == 0
+        && _enemies.Count == 0);
     public void Update()
     {
         if (HasEnded)
@@ -89,10 +105,10 @@ public sealed class GameSession
 
         for (int index = _enemies.Count - 1; index >= 0; index--)
         {
-            if (_enemies[index].Advance())
+            if (_enemies[index].Advance(TickMilliseconds))
             {
+                BaseHealth = Math.Max(0, BaseHealth - _enemies[index].BaseDamage);
                 _enemies.RemoveAt(index);
-                BaseHealth--;
 
                 if (BaseHealth == 0)
                 {
@@ -111,11 +127,25 @@ public sealed class GameSession
                 _timeUntilSpawnMs += _wave.SpawnIntervalMs;
             }
         }
+
+        if (_remainingToSpawn == 0 && _enemies.Count == 0
+            && _waveIndex < _waves.Count - 1)
+        {
+            _waveIndex++;
+            StartWave();
+        }
+     
     }
 
+    
+    
     private void SpawnEnemy()
     {
-        _enemies.Add(new Enemy(_map.Path));
+        int spawnIndex = _wave.EnemyCount - _remainingToSpawn;
+        EnemyProfile profile = _wave.GetEnemyProfile(spawnIndex);
+
+        _enemies.Add(new Enemy(
+           _map.Path, profile.Health, profile.MoveIntervalMs, profile.BaseDamage));
         _remainingToSpawn--;
     }
 }
