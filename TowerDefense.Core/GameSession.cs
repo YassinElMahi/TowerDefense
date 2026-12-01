@@ -89,7 +89,7 @@ public sealed class GameSession
 
         for (int index = _enemies.Count - 1; index >= 0; index--)
         {
-            if (_enemies[index].Advance())
+            if (_enemies[index].Advance(TickMilliseconds))
             {
                 _enemies.RemoveAt(index);
                 BaseHealth--;

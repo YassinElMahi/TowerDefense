@@ -3,27 +3,44 @@ namespace TowerDefense.Core;
 public sealed class Enemy
 {
     private readonly IReadOnlyList<MapCell> _path;
+    private readonly int _moveIntervalMs;
     private int _pathIndex;
+    private int _movementTimeMs;
+    private int _health;
 
-    internal Enemy(IReadOnlyList<MapCell> path)
+    internal Enemy(
+        IReadOnlyList<MapCell> path,
+        int health = 2,
+        int moveIntervalMs = 350)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(health);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(moveIntervalMs);
+
         _path = path;
+        _health = health;
+        _moveIntervalMs = moveIntervalMs;
     }
 
     public MapCell Position => _path[_pathIndex];
-
-    private int _health = 2;
     internal bool IsDead => _health <= 0;
 
     internal bool TakeHit(int damage)
     {
         _health -= damage;
-        return _health <= 0;
+        return IsDead;
     }
 
-    internal bool Advance()
+    internal bool Advance(int elapsedMs)
     {
-        _pathIndex++;
+        _movementTimeMs += elapsedMs;
+
+        while (_movementTimeMs >= _moveIntervalMs
+            && _pathIndex < _path.Count - 1)
+        {
+            _movementTimeMs -= _moveIntervalMs;
+            _pathIndex++;
+        }
+
         return _pathIndex == _path.Count - 1;
     }
 }
