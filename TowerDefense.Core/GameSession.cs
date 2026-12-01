@@ -81,6 +81,8 @@ public sealed class GameSession
     public int Gold { get; private set; } = 40;
     public int CurrentWaveNumber => _waveIndex + 1;
     public int TotalWaves => _waves.Count;
+
+    public bool IsVictory => HasEnded && BaseHealth > 0;
     public IEnumerable<MapCell> EnemyPositions => _enemies.Select(enemy => enemy.Position);
     public bool HasEnded => BaseHealth == 0
     || (_waveIndex == _waves.Count - 1

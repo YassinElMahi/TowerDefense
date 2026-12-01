@@ -162,6 +162,11 @@ scoreText.Text = FormatLeaderboard();
     {
         healthText.Text = $"PV de la base : {game.BaseHealth}    |    Or : {game.Gold}    |    Vague {game.CurrentWaveNumber}/{game.TotalWaves}";
 
+        if (game.HasEnded)
+        {
+            healthText.Text += game.IsVictory ? "    |    Victoire" : "    |    Défaite";
+        }
+
         foreach (MapCell previous in _displayedEnemies)
         {
             TextBlock label = _cellLabels[previous];
