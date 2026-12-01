@@ -115,7 +115,16 @@ public sealed class GameSession
 
     private void SpawnEnemy()
     {
-        _enemies.Add(new Enemy(_map.Path));
-        _remainingToSpawn--;
+       int spawnIndex = _wave.EnemyCount - _remainingToSpawn;
+
+       Enemy enemy = (spawnIndex % 3) switch
+       {
+           0 => new Enemy(_map.Path),
+           1 => new Enemy(_map.Path, health: 1, moveIntervalMs: 175),
+           _ => new Enemy(_map.Path, health: 4, moveIntervalMs: 700)
+       };
+
+    _enemies.Add(enemy);
+    _remainingToSpawn--;
     }
 }
