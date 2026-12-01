@@ -11,7 +11,8 @@ public sealed class Enemy
     internal Enemy(
         IReadOnlyList<MapCell> path,
         int health = 2,
-        int moveIntervalMs = 350)
+        int moveIntervalMs = 350,
+        int baseDamage = 1)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(health);
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(moveIntervalMs);
@@ -19,9 +20,11 @@ public sealed class Enemy
         _path = path;
         _health = health;
         _moveIntervalMs = moveIntervalMs;
+        BaseDamage = baseDamage;
     }
 
     public MapCell Position => _path[_pathIndex];
+    public int BaseDamage { get; }
     internal bool IsDead => _health <= 0;
 
     internal bool TakeHit(int damage)

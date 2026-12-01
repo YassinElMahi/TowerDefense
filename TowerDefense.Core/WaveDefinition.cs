@@ -2,7 +2,10 @@ using System.Text.Json;
 
 namespace TowerDefense.Core;
 
-public sealed record EnemyProfile(int Health, int MoveIntervalMs);
+public sealed record EnemyProfile(int Health, int MoveIntervalMs)
+{
+    public int BaseDamage { get; init; } = 1;
+}
 
 public sealed record WaveDefinition(int EnemyCount, int SpawnIntervalMs)
 {

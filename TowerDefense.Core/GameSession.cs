@@ -107,8 +107,8 @@ public sealed class GameSession
         {
             if (_enemies[index].Advance(TickMilliseconds))
             {
+                BaseHealth = Math.Max(0, BaseHealth - _enemies[index].BaseDamage);
                 _enemies.RemoveAt(index);
-                BaseHealth--;
 
                 if (BaseHealth == 0)
                 {
@@ -144,7 +144,8 @@ public sealed class GameSession
         int spawnIndex = _wave.EnemyCount - _remainingToSpawn;
         EnemyProfile profile = _wave.GetEnemyProfile(spawnIndex);
 
-        _enemies.Add(new Enemy(_map.Path, profile.Health, profile.MoveIntervalMs));
+        _enemies.Add(new Enemy(
+           _map.Path, profile.Health, profile.MoveIntervalMs, profile.BaseDamage));
         _remainingToSpawn--;
     }
 }
