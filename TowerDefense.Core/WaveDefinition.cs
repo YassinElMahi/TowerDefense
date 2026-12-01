@@ -27,11 +27,37 @@ public sealed record WaveDefinition(int EnemyCount, int SpawnIntervalMs)
 
     public static WaveDefinition Load(string filePath)
     {
-        using var file = File.OpenRead(filePath);
-        var wave = JsonSerializer.Deserialize<WaveDefinition>(
-            file,
-            new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+        return LoadAll(filePath)[0];
+    }
 
+    public static IReadOnlyList<WaveDefinition> LoadAll(string filePath)
+    {
+        using var file = File.OpenRead(filePath);
+        using var document = JsonDocument.Parse(file);
+        var options = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        };
+
+        JsonElement root = document.RootElement;
+
+        if (root.ValueKind == JsonValueKind.Object)
+        {
+            return new[] { Validate(root.Deserialize<WaveDefinition>(options)) };
+        }
+
+        if (root.ValueKind != JsonValueKind.Array || root.GetArrayLength() == 0)
+        {
+            throw new InvalidDataException("Le fichier doit contenir au moins une vague.");
+        }
+
+        return root.EnumerateArray()
+            .Select(wave => Validate(wave.Deserialize<WaveDefinition>(options)))
+            .ToArray();
+    }
+
+    private static WaveDefinition Validate(WaveDefinition? wave)
+    {
         if (wave is null || wave.SpawnIntervalMs < 1)
         {
             throw new InvalidDataException(
@@ -52,8 +78,7 @@ public sealed record WaveDefinition(int EnemyCount, int SpawnIntervalMs)
 
         if (wave.EnemyCount < 1)
         {
-            throw new InvalidDataException(
-                "La vague doit contenir au moins un ennemi.");
+            throw new InvalidDataException("La vague doit contenir au moins un ennemi.");
         }
 
         return wave;

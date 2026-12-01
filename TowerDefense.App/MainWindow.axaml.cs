@@ -42,10 +42,10 @@ string FormatLeaderboard()
 scoreText.Text = FormatLeaderboard();
 
         GameMap map = GameMap.Load(Path.Combine(AppContext.BaseDirectory, "map.json"));
-        WaveDefinition wave = WaveDefinition.Load(
+        var waves = WaveDefinition.LoadAll(
             Path.Combine(AppContext.BaseDirectory, "waves.json"));
 
-        var game = new GameSession(map, wave);
+        var game = new GameSession(map, waves);
 
         for (int row = 0; row < map.Rows; row++)
         {
