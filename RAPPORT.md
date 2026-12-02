@@ -17,3 +17,5 @@ Pour vérifier que le jeu peut charger un nouveau profil, cette entrée a été 
 ```
 
 Cet ennemi a 6 PV, avance d’une case toutes les 1,05 seconde et retire 2 PV à la base s’il l’atteint. Sans poser de tour, la base avait 2 PV au début de la deuxième vague, contre 4 avec la configuration initiale. Seul le fichier JSON a été modifié pour ce test.
+
+Avec des tours simples placées le long du chemin, la base a conservé ses 10 PV jusqu’à la fin de la deuxième vague. Le jeu a alors affiché « Victoire ».
