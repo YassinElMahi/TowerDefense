@@ -9,6 +9,7 @@
         <ComboBox x:Name="TowerChoice" SelectedIndex="0">
         <ComboBoxItem Content="Tour simple (20 or)" />
         <ComboBoxItem Content="Tour de zone (20 or)" />
+        <ComboBoxItem Content="Tour ralentissante (20 or)" />
         </ComboBox>
         <TextBlock x:Name="BaseHealthText" FontSize="16" />
         <TextBlock Text="D = départ · B = base · Gris = chemin · Vert = constructible"
