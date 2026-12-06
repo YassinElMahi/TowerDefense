@@ -5,7 +5,8 @@ public sealed class Enemy
     private readonly IReadOnlyList<MapCell> _path;
     private readonly int _moveIntervalMs;
     private int _pathIndex;
-    private int _movementTimeMs;
+    private double _movementTimeMs;
+    private bool _slowNextAdvance;
     private int _health;
 
     internal Enemy(
@@ -33,9 +34,15 @@ public sealed class Enemy
         return IsDead;
     }
 
+    internal void SlowNextAdvance()
+    {
+    _slowNextAdvance = true;
+    }
+
     internal bool Advance(int elapsedMs)
     {
-        _movementTimeMs += elapsedMs;
+        _movementTimeMs += _slowNextAdvance ? elapsedMs / 2.0 : elapsedMs;
+        _slowNextAdvance = false;
 
         while (_movementTimeMs >= _moveIntervalMs
             && _pathIndex < _path.Count - 1)

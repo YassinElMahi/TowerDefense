@@ -75,15 +75,17 @@ scoreText.Text = FormatLeaderboard();
                 }
                 else
                 {
-                    bool useAreaTower = towerChoice.SelectedIndex == 1;
-                    Tower tower = useAreaTower
-                    ? new AreaTower(position)
-                    : new Tower(position);
+                    (Tower tower, string label) = towerChoice.SelectedIndex switch
+                    {
+                        1 => (new AreaTower(position), "Z"),
+                        2 => (new SlowTower(position), "R"),
+                        _ => (new Tower(position), "T")
+                    };
 
-                if (game.TryPlaceTower(tower))
-                {
-                    _cellLabels[position].Text = useAreaTower ? "Z" : "T";
-                }
+                    if (game.TryPlaceTower(tower))
+                    {
+                        _cellLabels[position].Text = label;
+                    }
                 }
             }
 
