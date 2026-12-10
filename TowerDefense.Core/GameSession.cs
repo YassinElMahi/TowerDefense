@@ -3,6 +3,7 @@ namespace TowerDefense.Core;
 public sealed class GameSession
 {
     public const int TickMilliseconds = 350;
+    private const int MaxBaseHealth = 10;
 
     private readonly GameMap _map;
     private readonly IReadOnlyList<WaveDefinition> _waves;
@@ -11,6 +12,7 @@ public sealed class GameSession
     private readonly List<Enemy> _enemies = new();
     private int _remainingToSpawn;
     private int _timeUntilSpawnMs;
+    private bool _baseRepairUsed;
 
     public GameSession(GameMap map, IReadOnlyList<WaveDefinition> waves)
     {
@@ -77,7 +79,7 @@ public sealed class GameSession
         return true;
     }
 
-    public int BaseHealth { get; private set; } = 10;
+    public int BaseHealth { get; private set; } = MaxBaseHealth;
     public int Gold { get; private set; } = 40;
 
     public TargetingStrategy Targeting { get; set; }
@@ -93,6 +95,21 @@ public sealed class GameSession
         || (_waveIndex == _waves.Count - 1
             && _remainingToSpawn == 0
             && _enemies.Count == 0);
+
+    public bool CanRepairBase =>
+        !HasEnded && !_baseRepairUsed && BaseHealth < MaxBaseHealth;
+
+    public bool TryRepairBase()
+    {
+        if (!CanRepairBase)
+        {
+            return false;
+        }
+
+        BaseHealth = Math.Min(MaxBaseHealth, BaseHealth + 3);
+        _baseRepairUsed = true;
+        return true;
+    }
 
     public void Update()
     {
