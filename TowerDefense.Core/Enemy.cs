@@ -26,6 +26,8 @@ public sealed class Enemy
 
     public MapCell Position => _path[_pathIndex];
     public int BaseDamage { get; }
+    internal int Health => _health;
+    internal int PathIndex => _pathIndex;
     internal bool IsDead => _health <= 0;
 
     internal bool TakeHit(int damage)
@@ -36,7 +38,7 @@ public sealed class Enemy
 
     internal void SlowNextAdvance()
     {
-    _slowNextAdvance = true;
+        _slowNextAdvance = true;
     }
 
     internal bool Advance(int elapsedMs)

@@ -6,11 +6,23 @@
         Height="490">
     <StackPanel Margin="16" Spacing="12">
         <TextBlock Text="Tower Defense" FontSize="24" FontWeight="Bold" />
-        <ComboBox x:Name="TowerChoice" SelectedIndex="0">
-        <ComboBoxItem Content="Tour simple (20 or)" />
-        <ComboBoxItem Content="Tour de zone (20 or)" />
-        <ComboBoxItem Content="Tour ralentissante (20 or)" />
-        </ComboBox>
+
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <ComboBox x:Name="TowerChoice" SelectedIndex="0">
+                <ComboBoxItem Content="Tour simple (20 or)" />
+                <ComboBoxItem Content="Tour de zone (20 or)" />
+                <ComboBoxItem Content="Tour ralentissante (20 or)" />
+            </ComboBox>
+
+            <TextBlock Text="Ciblage" VerticalAlignment="Center" />
+            <ComboBox x:Name="TargetingChoice" SelectedIndex="0">
+                <ComboBoxItem Content="Premier à portée" />
+                <ComboBoxItem Content="Plus proche de la tour" />
+                <ComboBoxItem Content="Moins de PV" />
+                <ComboBoxItem Content="Plus avancé vers la base" />
+            </ComboBox>
+        </StackPanel>
+
         <TextBlock x:Name="BaseHealthText" FontSize="16" />
         <TextBlock Text="D = départ · B = base · Gris = chemin · Vert = constructible"
                    TextWrapping="Wrap" />

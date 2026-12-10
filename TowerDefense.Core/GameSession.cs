@@ -14,21 +14,21 @@ public sealed class GameSession
 
     public GameSession(GameMap map, IReadOnlyList<WaveDefinition> waves)
     {
-       if (waves.Count == 0)
-       {
-           throw new ArgumentException("Il faut au moins une vague.", nameof(waves));
-       }
+        if (waves.Count == 0)
+        {
+            throw new ArgumentException("Il faut au moins une vague.", nameof(waves));
+        }
 
-       _map = map;
-       _waves = waves.ToArray();
-       StartWave();
+        _map = map;
+        _waves = waves.ToArray();
+        StartWave();
     }
 
     private void StartWave()
     {
-           _remainingToSpawn = _wave.EnemyCount;
-           _timeUntilSpawnMs = _wave.SpawnIntervalMs;
-           SpawnEnemy();
+        _remainingToSpawn = _wave.EnemyCount;
+        _timeUntilSpawnMs = _wave.SpawnIntervalMs;
+        SpawnEnemy();
     }
 
     private readonly Dictionary<MapCell, Tower> _towers = new();
@@ -79,15 +79,21 @@ public sealed class GameSession
 
     public int BaseHealth { get; private set; } = 10;
     public int Gold { get; private set; } = 40;
+
+    public TargetingStrategy Targeting { get; set; }
+        = TargetingStrategies.FirstInRange;
+
     public int CurrentWaveNumber => _waveIndex + 1;
     public int TotalWaves => _waves.Count;
 
     public bool IsVictory => HasEnded && BaseHealth > 0;
     public IEnumerable<MapCell> EnemyPositions => _enemies.Select(enemy => enemy.Position);
+
     public bool HasEnded => BaseHealth == 0
-    || (_waveIndex == _waves.Count - 1
-        && _remainingToSpawn == 0
-        && _enemies.Count == 0);
+        || (_waveIndex == _waves.Count - 1
+            && _remainingToSpawn == 0
+            && _enemies.Count == 0);
+
     public void Update()
     {
         if (HasEnded)
@@ -97,10 +103,11 @@ public sealed class GameSession
 
         foreach (Tower tower in _towers.Values)
         {
-        tower.Attack(_enemies);
+            tower.Targeting = Targeting;
+            tower.Attack(_enemies);
 
-        int defeatedCount = _enemies.RemoveAll(enemy => enemy.IsDead);
-        Gold += defeatedCount * 10;
+            int defeatedCount = _enemies.RemoveAll(enemy => enemy.IsDead);
+            Gold += defeatedCount * 10;
         }
 
         for (int index = _enemies.Count - 1; index >= 0; index--)
@@ -134,18 +141,15 @@ public sealed class GameSession
             _waveIndex++;
             StartWave();
         }
-     
     }
 
-    
-    
     private void SpawnEnemy()
     {
         int spawnIndex = _wave.EnemyCount - _remainingToSpawn;
         EnemyProfile profile = _wave.GetEnemyProfile(spawnIndex);
 
         _enemies.Add(new Enemy(
-           _map.Path, profile.Health, profile.MoveIntervalMs, profile.BaseDamage));
+            _map.Path, profile.Health, profile.MoveIntervalMs, profile.BaseDamage));
         _remainingToSpawn--;
     }
 }
