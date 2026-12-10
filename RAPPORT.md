@@ -27,3 +27,13 @@ Les ennemis arrivent les uns après les autres et avancent vers la base. Les tou
 
 La vague suivante commence quand tous les ennemis de la vague en cours sont apparus et que chacun a été éliminé ou a atteint la base. Si la base tombe à 0 PV, la partie se termine par une défaite. Si elle a encore des PV à la fin de la dernière vague, le joueur gagne.
 
+## Sort de réparation
+
+Pendant la partie, le joueur peut réparer sa base une seule fois. Le sort
+rend jusqu’à 3 PV, sans dépasser les 10 PV de départ. Le bouton devient
+disponible dès que la base perd des PV. Après utilisation, il affiche
+« Réparation utilisée ».
+
+Le joueur peut s’en servir dès les premiers dégâts ou le garder pour une
+vague plus difficile. Par exemple, à 9 PV, le sort ne rend qu’un seul PV,
+alors qu’à 7 PV, il en rend trois.
