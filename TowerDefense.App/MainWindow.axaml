@@ -3,7 +3,7 @@
         x:Class="TowerDefense.App.MainWindow"
         Title="Tower Defense"
         Width="600"
-        Height="490">
+        Height="540">
     <StackPanel Margin="16" Spacing="12">
         <TextBlock Text="Tower Defense" FontSize="24" FontWeight="Bold" />
 
@@ -24,6 +24,12 @@
         </StackPanel>
 
         <TextBlock x:Name="BaseHealthText" FontSize="16" />
+
+        <Button x:Name="RepairBaseButton"
+                Content="Réparer la base"
+                IsEnabled="False"
+                ToolTip.Tip="Rend jusqu’à 3 PV, une fois par partie." />
+
         <TextBlock Text="D = départ · B = base · Gris = chemin · Vert = constructible"
                    TextWrapping="Wrap" />
         <StackPanel x:Name="MapPanel" HorizontalAlignment="Center" />

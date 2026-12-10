@@ -24,6 +24,7 @@ public partial class MainWindow : Window
         var targetingChoice = this.FindControl<ComboBox>("TargetingChoice")!;
         var healthText = this.FindControl<TextBlock>("BaseHealthText")!;
         var scoreText = this.FindControl<TextBlock>("ScoreText")!;
+        var repairBaseButton = this.FindControl<Button>("RepairBaseButton")!;
 
         string scoreDirectory = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
@@ -47,6 +48,21 @@ public partial class MainWindow : Window
             Path.Combine(AppContext.BaseDirectory, "waves.json"));
 
         var game = new GameSession(map, waves);
+
+        void RefreshDisplay()
+        {
+            UpdateDisplay(map, game, healthText);
+            repairBaseButton.IsEnabled = game.CanRepairBase;
+        }
+
+        repairBaseButton.Click += (_, _) =>
+        {
+            if (game.TryRepairBase())
+            {
+                repairBaseButton.Content = "Réparation utilisée";
+                RefreshDisplay();
+            }
+        };
 
         targetingChoice.SelectionChanged += (_, _) =>
         {
@@ -101,7 +117,7 @@ public partial class MainWindow : Window
                         }
                     }
 
-                    UpdateDisplay(map, game, healthText);
+                    RefreshDisplay();
                 };
 
                 rowPanel.Children.Add(cell);
@@ -110,7 +126,7 @@ public partial class MainWindow : Window
             mapPanel.Children.Add(rowPanel);
         }
 
-        UpdateDisplay(map, game, healthText);
+        RefreshDisplay();
 
         var timer = new DispatcherTimer
         {
@@ -120,7 +136,7 @@ public partial class MainWindow : Window
         timer.Tick += (_, _) =>
         {
             game.Update();
-            UpdateDisplay(map, game, healthText);
+            RefreshDisplay();
 
             if (game.HasEnded)
             {
