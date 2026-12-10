@@ -21,31 +21,43 @@ public partial class MainWindow : Window
 
         var mapPanel = this.FindControl<StackPanel>("MapPanel")!;
         var towerChoice = this.FindControl<ComboBox>("TowerChoice")!;
+        var targetingChoice = this.FindControl<ComboBox>("TargetingChoice")!;
         var healthText = this.FindControl<TextBlock>("BaseHealthText")!;
         var scoreText = this.FindControl<TextBlock>("ScoreText")!;
 
-string scoreDirectory = Path.Combine(
-    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-    "TowerDefense");
+        string scoreDirectory = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "TowerDefense");
 
-var scoreStore = new ScoreStore(Path.Combine(scoreDirectory, "scores.json"));
+        var scoreStore = new ScoreStore(Path.Combine(scoreDirectory, "scores.json"));
 
-string FormatLeaderboard()
-{
-    IReadOnlyList<int> scores = scoreStore.Load();
+        string FormatLeaderboard()
+        {
+            IReadOnlyList<int> scores = scoreStore.Load();
 
-    return scores.Count == 0
-        ? "Meilleurs scores : aucun pour l’instant"
-        : $"Meilleurs scores : {string.Join(" · ", scores)}";
-}
+            return scores.Count == 0
+                ? "Meilleurs scores : aucun pour l’instant"
+                : $"Meilleurs scores : {string.Join(" · ", scores)}";
+        }
 
-scoreText.Text = FormatLeaderboard();
+        scoreText.Text = FormatLeaderboard();
 
         GameMap map = GameMap.Load(Path.Combine(AppContext.BaseDirectory, "map.json"));
         var waves = WaveDefinition.LoadAll(
             Path.Combine(AppContext.BaseDirectory, "waves.json"));
 
         var game = new GameSession(map, waves);
+
+        targetingChoice.SelectionChanged += (_, _) =>
+        {
+            game.Targeting = targetingChoice.SelectedIndex switch
+            {
+                1 => TargetingStrategies.Closest,
+                2 => TargetingStrategies.Weakest,
+                3 => TargetingStrategies.MostAdvanced,
+                _ => TargetingStrategies.FirstInRange
+            };
+        };
 
         for (int row = 0; row < map.Rows; row++)
         {
@@ -58,39 +70,39 @@ scoreText.Text = FormatLeaderboard();
 
                 cell.PointerPressed += (_, e) =>
                 {
-                var properties = e.GetCurrentPoint(cell).Properties;
+                    var properties = e.GetCurrentPoint(cell).Properties;
 
-                if (properties.IsRightButtonPressed)
-                {
-                if (game.TrySellTower(position))
-                {
-                    _cellLabels[position].Text = "";
-                }
-                }
-                else if (properties.IsLeftButtonPressed)
-                {
-                if (game.TryUpgradeTower(position))
-                {
-                    _cellLabels[position].Text += "2";
-                }
-                else
-                {
-                    (Tower tower, string label) = towerChoice.SelectedIndex switch
+                    if (properties.IsRightButtonPressed)
                     {
-                        1 => (new AreaTower(position), "Z"),
-                        2 => (new SlowTower(position), "R"),
-                        _ => (new Tower(position), "T")
-                    };
-
-                    if (game.TryPlaceTower(tower))
-                    {
-                        _cellLabels[position].Text = label;
+                        if (game.TrySellTower(position))
+                        {
+                            _cellLabels[position].Text = "";
+                        }
                     }
-                }
-            }
+                    else if (properties.IsLeftButtonPressed)
+                    {
+                        if (game.TryUpgradeTower(position))
+                        {
+                            _cellLabels[position].Text += "2";
+                        }
+                        else
+                        {
+                            (Tower tower, string label) = towerChoice.SelectedIndex switch
+                            {
+                                1 => (new AreaTower(position), "Z"),
+                                2 => (new SlowTower(position), "R"),
+                                _ => (new Tower(position), "T")
+                            };
 
-            UpdateDisplay(map, game, healthText);
-        };
+                            if (game.TryPlaceTower(tower))
+                            {
+                                _cellLabels[position].Text = label;
+                            }
+                        }
+                    }
+
+                    UpdateDisplay(map, game, healthText);
+                };
 
                 rowPanel.Children.Add(cell);
             }
@@ -105,7 +117,7 @@ scoreText.Text = FormatLeaderboard();
             Interval = TimeSpan.FromMilliseconds(GameSession.TickMilliseconds)
         };
 
-                timer.Tick += (_, _) =>
+        timer.Tick += (_, _) =>
         {
             game.Update();
             UpdateDisplay(map, game, healthText);
@@ -124,8 +136,6 @@ scoreText.Text = FormatLeaderboard();
         Opened += (_, _) => timer.Start();
         Closed += (_, _) => timer.Stop();
     }
-    
-    
 
     private Border CreateCell(GameMap map, MapCell position)
     {

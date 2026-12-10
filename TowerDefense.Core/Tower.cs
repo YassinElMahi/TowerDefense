@@ -11,20 +11,25 @@ public class Tower
     public int Level { get; private set; } = 1;
     public int Damage => Level;
 
+    internal TargetingStrategy Targeting { get; set; }
+        = TargetingStrategies.FirstInRange;
+
     internal void Upgrade()
     {
         Level++;
     }
 
-   internal virtual void Attack(IReadOnlyList<Enemy> enemies)
+    internal virtual void Attack(IReadOnlyList<Enemy> enemies)
     {
-    FindTarget(enemies, range: 2)?.TakeHit(Damage);
+        FindTarget(enemies, range: 2)?.TakeHit(Damage);
     }
 
     internal Enemy? FindTarget(IReadOnlyList<Enemy> enemies, int range)
     {
-    return enemies.FirstOrDefault(enemy =>
-        Math.Abs(enemy.Position.Row - Position.Row)
-        + Math.Abs(enemy.Position.Column - Position.Column) <= range);
+        var enemiesInRange = enemies.Where(enemy =>
+            !enemy.IsDead
+            && TargetingStrategies.Distance(Position, enemy.Position) <= range);
+
+        return Targeting(Position, enemiesInRange);
     }
 }
